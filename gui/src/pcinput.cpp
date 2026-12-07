@@ -45,6 +45,7 @@ PcControlsConfig PcControlsConfig::Load(Settings *settings)
 	c.binds = settings->GetPcControlsValue("binds", QString()).toString();
 	c.drive_binds = settings->GetPcControlsValue("drive_binds", QString()).toString();
 	c.drive_toggle = settings->GetPcControlsValue("drive_toggle", QString()).toString();
+	c.drive_auto = settings->GetPcControlsValue("drive_auto", QString()).toString();
 	c.aim_binds = settings->GetPcControlsValue("aim_binds", QString()).toString();
 	c.aim_key = settings->GetPcControlsValue("aim_key", QString()).toString();
 	c.mouse_sens = std::clamp(settings->GetPcControlsValue("mouse_sens", 1.0).toDouble(), 0.1, 10.0);
@@ -184,6 +185,10 @@ PcInput::PcInput(const PcControlsConfig &config, QObject *parent)
 	drive_binds = ParseBinds(config.drive_binds);
 	drive_toggle_name = config.drive_toggle.trimmed();
 	drive_toggle = InputCode(drive_toggle_name);
+	drive_auto_name = config.drive_auto.trimmed();
+	drive_auto = drive_toggle ? InputCode(drive_auto_name) : 0;
+	if(!drive_auto)
+		drive_auto_name.clear();
 	aim_binds = ParseBinds(config.aim_binds);
 	aim_key = InputCode(config.aim_key);
 	sens = config.mouse_sens;
@@ -300,7 +305,16 @@ bool PcInput::KeyEvent(QKeyEvent *event)
 		return true;
 	}
 	if(press)
+	{
 		Press(key);
+		if(drive_auto && key == drive_auto)
+		{
+			// get in / out of a vehicle: the key's own bind (Triangle) is already held, now swap the binds
+			driving = !driving;
+			Recompute();
+			emit DrivingChanged(driving);
+		}
+	}
 	else
 		Release(key);
 	return true;

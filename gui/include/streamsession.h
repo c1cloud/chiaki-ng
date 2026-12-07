@@ -163,6 +163,7 @@ class StreamSession : public QObject
 	Q_PROPERTY(int framesLost READ GetFramesLost NOTIFY FramesLostChanged)
 	Q_PROPERTY(bool pcDriving READ GetPcDriving NOTIFY PcDrivingChanged)
 	Q_PROPERTY(QString pcDriveKey READ GetPcDriveKey CONSTANT)
+	Q_PROPERTY(QString pcDriveAutoKey READ GetPcDriveAutoKey CONSTANT)
 
 	private:
 		SessionLog log;
@@ -387,6 +388,7 @@ class StreamSession : public QObject
 		PcInput *GetPcInput() const { return pc_input; }
 		bool GetPcDriving() const { return pc_input && pc_input->Driving(); }
 		QString GetPcDriveKey() const { return pc_input ? pc_input->DriveToggleName() : QString(); }
+		QString GetPcDriveAutoKey() const { return pc_input ? pc_input->DriveAutoName() : QString(); }
 
 	signals:
 		void PcDrivingChanged();

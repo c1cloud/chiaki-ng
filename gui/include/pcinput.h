@@ -4,6 +4,7 @@
 //  - mouse movement drives the right stick (camera / aim), the cursor is hidden and kept in the window
 //  - mouse buttons, the wheel and Shift / Ctrl / Alt / Tab / Caps Lock can be PS buttons
 //  - a "driving mode" key swaps in a second set of binds (e.g. W = R2 gas, S = L2 brake, Space = R1)
+//  - an optional "get in / out" key (e.g. F) keeps its own bind and also flips driving mode on each press
 //  - while the aim input (right mouse) is held on foot, aim_binds override some keys (e.g. E = Cross to talk)
 //  - letter / digit / punctuation keys are read by their position, so a Thai (or any) layout still works
 // Off unless the profile has pc_controls/enabled = true (the C1 app writes it); then it replaces chiaki-ng's
@@ -34,6 +35,7 @@ struct PcControlsConfig
 	QString binds;          // "W=ls_up;S=ls_down;MouseLeft=r2;Shift=cross;..."
 	QString drive_binds;    // used instead of binds for the same inputs while driving mode is on
 	QString drive_toggle;   // key name, e.g. "CapsLock"; empty = no driving mode
+	QString drive_auto;     // key name, e.g. "F": still sends its bind, and each press also flips driving mode
 	QString aim_binds;      // override binds while aim_key is held (on foot only)
 	QString aim_key;        // input name, e.g. "MouseRight"; empty = no aim layer
 	double mouse_sens = 1.0;
@@ -53,6 +55,7 @@ class PcInput : public QObject
 		bool Enabled() const { return enabled; }
 		bool Driving() const { return driving; }
 		QString DriveToggleName() const { return drive_toggle_name; }
+		QString DriveAutoName() const { return drive_auto_name; }
 
 		// Each returns true when the event was used (the caller then does nothing else with it).
 		bool KeyEvent(QKeyEvent *event);
@@ -88,6 +91,8 @@ class PcInput : public QObject
 		bool driving = false;
 		int drive_toggle = 0;
 		QString drive_toggle_name;
+		int drive_auto = 0;
+		QString drive_auto_name;
 		QHash<int, QList<int>> binds;
 		QHash<int, QList<int>> drive_binds;
 		QHash<int, QList<int>> aim_binds;

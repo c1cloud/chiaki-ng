@@ -266,7 +266,9 @@ Item {
             color: "#F4B81E"
             font.pixelSize: 16
             font.bold: true
-            text: Chiaki.session ? ("โหมดขับรถ · W = เร่ง  S = เบรก/ถอย · กด %1 เพื่อกลับไปเดิน").arg(Chiaki.session.pcDriveKey) : ""
+            text: !Chiaki.session ? "" : Chiaki.session.pcDriveAutoKey
+                ? ("โหมดขับรถ · W = เร่ง  S = เบรก/ถอย · กด %1 ลงรถ (ถ้าโหมดผิด กด %2)").arg(Chiaki.session.pcDriveAutoKey).arg(Chiaki.session.pcDriveKey)
+                : ("โหมดขับรถ · W = เร่ง  S = เบรก/ถอย · กด %1 เพื่อกลับไปเดิน").arg(Chiaki.session.pcDriveKey)
         }
     }
 
