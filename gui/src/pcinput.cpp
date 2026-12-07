@@ -149,8 +149,8 @@ int PcInput::NormalizeKey(int qt_key, quint32 vk)
 #else
 	Q_UNUSED(vk);
 #endif
-	if(qt_key >= Qt::Key_a && qt_key <= Qt::Key_z)
-		return qt_key - (Qt::Key_a - Qt::Key_A);
+	if(qt_key >= 'a' && qt_key <= 'z')                 // Qt has no Key_a: lower-case letters are plain 'a'..'z'
+		return qt_key - ('a' - Qt::Key_A);
 	return qt_key;
 }
 
