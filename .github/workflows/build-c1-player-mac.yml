@@ -89,7 +89,9 @@ jobs:
           bad=0
           while IFS= read -r -d '' f; do
             if file -b "$f" | grep -q 'Mach-O'; then
-              if otool -L "$f" | tail -n +2 | grep -E '^[[:space:]]*/(opt/homebrew|usr/local)/'; then
+              # A library's own install name (LC_ID_DYLIB) is listed too; it is only a label, not a load.
+              own="$(otool -D "$f" | tail -n +2 | head -n 1)"
+              if otool -L "$f" | tail -n +2 | awk '{print $1}' | grep -vxF -- "${own:-none}" | grep -E '^/(opt/homebrew|usr/local)/'; then
                 echo "::error::$f links a Homebrew library"; bad=1
               fi
             fi
