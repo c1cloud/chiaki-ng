@@ -7650,13 +7650,15 @@ void QmlMainWindow::render()
 bool QmlMainWindow::handleShortcut(QKeyEvent *event)
 {
     // C1 PC controls: Ctrl is a game key (crouch), so Ctrl+S / Ctrl+Z / Ctrl+M / Ctrl+Q must reach the game.
-    // Only Ctrl+O (stream menu) stays a chiaki-ng shortcut.
+    // Only Ctrl+O (stream menu) and F11 (fullscreen - the C1 app sends it when --fullscreen did not stick)
+    // stay chiaki-ng shortcuts.
     if (session && session->GetPcInput()) {
         if (event->key() == Qt::Key_O && event->modifiers().testFlag(Qt::ControlModifier)) {
             emit menuRequested();
             return true;
         }
-        return false;
+        if (!(event->key() == Qt::Key_F11 && event->modifiers() == Qt::NoModifier))
+            return false;
     }
     if (event->modifiers() == Qt::NoModifier) {
         switch (event->key()) {
