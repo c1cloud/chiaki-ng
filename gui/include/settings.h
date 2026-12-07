@@ -230,6 +230,9 @@ class Settings : public QObject
 	public:
 		explicit Settings(const QString &conf, QObject *parent = nullptr);
 
+		// C1 Cloud Station: read-only access for the PC controls group (pcinput.h)
+		QVariant GetPcControlsValue(const QString &key, const QVariant &def) const { return settings.value("pc_controls/" + key, def); }
+
 		void ExportSettings(QString filepath);
 		void ImportSettings(QString filepath);
 

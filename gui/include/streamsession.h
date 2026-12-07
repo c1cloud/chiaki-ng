@@ -4,6 +4,7 @@
 #define CHIAKI_STREAMSESSION_H
 
 #include <chiaki/session.h>
+#include "pcinput.h"
 #include <chiaki/opusdecoder.h>
 #include <chiaki/opusencoder.h>
 #include <chiaki/ffmpegdecoder.h>
@@ -95,6 +96,7 @@ class SdeckHapticsWorker;
 		bool enable_keyboard;
 		bool keyboard_controller_enabled;
 		bool mouse_touch_enabled;
+		PcControlsConfig pc_controls;   // C1: PC-style keyboard + mouse (pcinput.h)
 		bool enable_dualsense;
 		bool auto_regist;
 		float haptic_override;
@@ -159,6 +161,8 @@ class StreamSession : public QObject
 	Q_PROPERTY(bool muted READ GetMuted WRITE SetMuted NOTIFY MutedChanged)
 	Q_PROPERTY(bool cantDisplay READ GetCantDisplay NOTIFY CantDisplayChanged)
 	Q_PROPERTY(int framesLost READ GetFramesLost NOTIFY FramesLostChanged)
+	Q_PROPERTY(bool pcDriving READ GetPcDriving NOTIFY PcDrivingChanged)
+	Q_PROPERTY(QString pcDriveKey READ GetPcDriveKey CONSTANT)
 
 	private:
 		SessionLog log;
@@ -220,6 +224,7 @@ class StreamSession : public QObject
 		bool rumble_haptics_on;
 		float PS_TOUCHPAD_MAX_X, PS_TOUCHPAD_MAX_Y;
 		ChiakiControllerState keyboard_state;
+		PcInput *pc_input = nullptr;
 		ChiakiControllerState touch_state;
 		QMap<int, uint8_t> touch_tracker;
 		int8_t mouse_touch_id;
@@ -378,9 +383,13 @@ class StreamSession : public QObject
 		void DrainMicRingBuffer();
 		void ReadMic(const QByteArray &micdata);
 
-		void BlockInput(bool block) { input_block = block ? 1 : 2; SendFeedbackState(); }
+		void BlockInput(bool block) { if(pc_input) pc_input->SetPaused(block); input_block = block ? 1 : 2; SendFeedbackState(); }
+		PcInput *GetPcInput() const { return pc_input; }
+		bool GetPcDriving() const { return pc_input && pc_input->Driving(); }
+		QString GetPcDriveKey() const { return pc_input ? pc_input->DriveToggleName() : QString(); }
 
 	signals:
+		void PcDrivingChanged();
 		void FfmpegFrameAvailable();
 		void RumbleHapticPushed(uint16_t strength);
 #if CHIAKI_GUI_ENABLE_STEAMDECK_NATIVE

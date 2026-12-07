@@ -7649,6 +7649,15 @@ void QmlMainWindow::render()
 
 bool QmlMainWindow::handleShortcut(QKeyEvent *event)
 {
+    // C1 PC controls: Ctrl is a game key (crouch), so Ctrl+S / Ctrl+Z / Ctrl+M / Ctrl+Q must reach the game.
+    // Only Ctrl+O (stream menu) stays a chiaki-ng shortcut.
+    if (session && session->GetPcInput()) {
+        if (event->key() == Qt::Key_O && event->modifiers().testFlag(Qt::ControlModifier)) {
+            emit menuRequested();
+            return true;
+        }
+        return false;
+    }
     if (event->modifiers() == Qt::NoModifier) {
         switch (event->key()) {
         case Qt::Key_F11:
@@ -7709,6 +7718,14 @@ bool QmlMainWindow::event(QEvent *event)
     case QEvent::MouseButtonRelease:
         if (static_cast<QMouseEvent*>(event)->source() != Qt::MouseEventNotSynthesized)
             return true;
+        if (session && !grab_input && session->GetPcInput()) {
+            PcInput *pc = session->GetPcInput();
+            if (event->type() == QEvent::MouseMove)
+                pc->MouseMoveEvent(static_cast<QMouseEvent*>(event), this);
+            else
+                pc->MouseButtonEvent(static_cast<QMouseEvent*>(event), event->type() == QEvent::MouseButtonPress);
+            return true;
+        }
         if (session && !grab_input) {
             if (event->type() == QEvent::MouseMove)
                 session->HandleMouseMoveEvent(static_cast<QMouseEvent*>(event), width(), height());
@@ -7720,7 +7737,19 @@ bool QmlMainWindow::event(QEvent *event)
         }
         QGuiApplication::sendEvent(quick_window, event);
         break;
+    case QEvent::Wheel:
+        if (session && !grab_input && session->GetPcInput()) {
+            session->GetPcInput()->WheelEvent(static_cast<QWheelEvent*>(event));
+            return true;
+        }
+        break;
+    case QEvent::FocusOut:
+        if (session && session->GetPcInput())
+            session->GetPcInput()->ReleaseAll();   // no stuck keys / stick when the window loses focus
+        break;
     case QEvent::MouseButtonDblClick:
+        if (session && session->GetPcInput())
+            return true;                           // double click is a game input with PC controls
         if(!settings->GetFullscreenDoubleClickEnabled())
             break;
         if (session && !grab_input) {
