@@ -4,6 +4,7 @@
 //  - mouse movement drives the right stick (camera / aim), the cursor is hidden and kept in the window
 //  - mouse buttons, the wheel and Shift / Ctrl / Alt / Tab / Caps Lock can be PS buttons
 //  - a "driving mode" key swaps in a second set of binds (e.g. W = R2 gas, S = L2 brake, Space = R1)
+//  - while the aim input (right mouse) is held on foot, aim_binds override some keys (e.g. E = Cross to talk)
 //  - letter / digit / punctuation keys are read by their position, so a Thai (or any) layout still works
 // Off unless the profile has pc_controls/enabled = true (the C1 app writes it); then it replaces chiaki-ng's
 // own keymap and mouse-touchpad handling for this session.
@@ -33,6 +34,8 @@ struct PcControlsConfig
 	QString binds;          // "W=ls_up;S=ls_down;MouseLeft=r2;Shift=cross;..."
 	QString drive_binds;    // used instead of binds for the same inputs while driving mode is on
 	QString drive_toggle;   // key name, e.g. "CapsLock"; empty = no driving mode
+	QString aim_binds;      // override binds while aim_key is held (on foot only)
+	QString aim_key;        // input name, e.g. "MouseRight"; empty = no aim layer
 	double mouse_sens = 1.0;
 	double mouse_deadzone = 0.2;   // games ignore small stick values: start mouse look just past that
 	bool invert_y = false;
@@ -87,6 +90,9 @@ class PcInput : public QObject
 		QString drive_toggle_name;
 		QHash<int, QList<int>> binds;
 		QHash<int, QList<int>> drive_binds;
+		QHash<int, QList<int>> aim_binds;
+		int aim_key = 0;
+		QSet<int> aim_held;   // pressed while aiming: keep the aim bind until released
 		QSet<int> held;
 		ChiakiControllerState state;
 

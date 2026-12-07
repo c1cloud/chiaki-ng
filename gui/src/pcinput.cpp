@@ -45,6 +45,8 @@ PcControlsConfig PcControlsConfig::Load(Settings *settings)
 	c.binds = settings->GetPcControlsValue("binds", QString()).toString();
 	c.drive_binds = settings->GetPcControlsValue("drive_binds", QString()).toString();
 	c.drive_toggle = settings->GetPcControlsValue("drive_toggle", QString()).toString();
+	c.aim_binds = settings->GetPcControlsValue("aim_binds", QString()).toString();
+	c.aim_key = settings->GetPcControlsValue("aim_key", QString()).toString();
 	c.mouse_sens = std::clamp(settings->GetPcControlsValue("mouse_sens", 1.0).toDouble(), 0.1, 10.0);
 	c.mouse_deadzone = std::clamp(settings->GetPcControlsValue("mouse_deadzone", 0.2).toDouble(), 0.0, 0.6);
 	c.invert_y = settings->GetPcControlsValue("invert_y", false).toBool();
@@ -182,6 +184,8 @@ PcInput::PcInput(const PcControlsConfig &config, QObject *parent)
 	drive_binds = ParseBinds(config.drive_binds);
 	drive_toggle_name = config.drive_toggle.trimmed();
 	drive_toggle = InputCode(drive_toggle_name);
+	aim_binds = ParseBinds(config.aim_binds);
+	aim_key = InputCode(config.aim_key);
 	sens = config.mouse_sens;
 	deadzone = config.mouse_deadzone;
 	invert_y = config.invert_y;
@@ -197,6 +201,8 @@ void PcInput::Press(int input)
 	if(held.contains(input))
 		return;
 	held.insert(input);
+	if(!driving && aim_key && input != aim_key && held.contains(aim_key) && aim_binds.contains(input))
+		aim_held.insert(input);
 	Recompute();
 }
 
@@ -204,6 +210,7 @@ void PcInput::Release(int input)
 {
 	if(!held.remove(input))
 		return;
+	aim_held.remove(input);
 	Recompute();
 }
 
@@ -218,6 +225,8 @@ void PcInput::Recompute()
 		const QList<int> *targets = nullptr;
 		if(driving && drive_binds.contains(input))
 			targets = &drive_binds[input];
+		else if(aim_held.contains(input))
+			targets = &aim_binds[input];
 		else if(binds.contains(input))
 			targets = &binds[input];
 		if(!targets)
@@ -399,6 +408,7 @@ bool PcInput::WheelEvent(QWheelEvent *event)
 void PcInput::ReleaseAll()
 {
 	held.clear();
+	aim_held.clear();
 	acc_x = acc_y = vel_x = vel_y = 0;
 	mouse_rx = mouse_ry = 0;
 	if(mouse_timer)
