@@ -303,6 +303,9 @@ StreamSessionConnectInfo::StreamSessionConnectInfo(
 	const bool keyboard_controller_enabled_setting = settings->GetKeyboardEnabled();
 	this->keyboard_controller_enabled = keyboard_controller_enabled_setting;
 	this->mouse_touch_enabled = settings->GetMouseTouchEnabled();
+	this->pc_controls = PcControlsConfig::Load(settings);
+	if(this->pc_controls.enabled)
+		this->mouse_touch_enabled = false;   // C1 PC controls own the mouse
 	this->enable_keyboard = false;
 	this->enable_dualsense = true;
 	this->enable_idr_on_fec_failure = settings->GetIDROnFECFailureEnabled();
@@ -666,6 +669,13 @@ StreamSession::StreamSession(const StreamSessionConnectInfo &connect_info, QObje
 	}
 #endif
 	key_map = connect_info.key_map;
+	if(connect_info.pc_controls.enabled)
+	{
+		pc_input = new PcInput(connect_info.pc_controls, this);
+		connect(pc_input, &PcInput::StateChanged, this, &StreamSession::SendFeedbackState);
+		connect(pc_input, &PcInput::DrivingChanged, this, &StreamSession::PcDrivingChanged);
+		CHIAKI_LOGI(GetChiakiLog(), "C1 PC controls on (driving-mode key: %s)", qPrintable(connect_info.pc_controls.drive_toggle));
+	}
 	if (connect_info.enable_dualsense)
 	{
 		InitHaptics();
@@ -947,6 +957,8 @@ void StreamSession::HandleMouseMoveEvent(QMouseEvent *event, qreal width, qreal 
 
 void StreamSession::HandleKeyboardEvent(QKeyEvent *event)
 {
+	if(pc_input && pc_input->KeyEvent(event))
+		return;
 	if(!keyboard_controller_enabled)
 		return;
 	if(key_map.contains(Qt::Key(event->key())) == false)
@@ -1284,6 +1296,11 @@ void StreamSession::DpadSendFeedbackState()
 	chiaki_controller_state_or(&state, &state, &sdeck_state);
 #endif
 	chiaki_controller_state_or(&state, &state, &keyboard_state);
+	if(pc_input)
+	{
+		ChiakiControllerState pc_state = pc_input->State();
+		chiaki_controller_state_or(&state, &state, &pc_state);
+	}
 	chiaki_controller_state_or(&state, &state, &touch_state);
 
 	if(input_block)
@@ -1340,6 +1357,11 @@ void StreamSession::SendFeedbackState()
 	chiaki_controller_state_or(&state, &state, &sdeck_state);
 #endif
 	chiaki_controller_state_or(&state, &state, &keyboard_state);
+	if(pc_input)
+	{
+		ChiakiControllerState pc_state = pc_input->State();
+		chiaki_controller_state_or(&state, &state, &pc_state);
+	}
 	chiaki_controller_state_or(&state, &state, &touch_state);
 
 	if(input_block)

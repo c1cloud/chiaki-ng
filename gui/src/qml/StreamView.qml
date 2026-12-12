@@ -243,6 +243,35 @@ Item {
         }
     }
 
+    // C1 PC controls: show when the driving-mode key has switched W/S to gas/brake
+    Rectangle {
+        id: pcDrivingBadge
+        anchors {
+            top: parent.top
+            horizontalCenter: parent.horizontalCenter
+            topMargin: 18
+        }
+        visible: Chiaki.window.hasVideo && Chiaki.session && Chiaki.session.pcDriving
+        color: "#cc0c0a26"
+        border.color: "#F4B81E"
+        border.width: 1
+        radius: 10
+        width: pcDrivingLabel.implicitWidth + 28
+        height: pcDrivingLabel.implicitHeight + 14
+        z: 10
+
+        Label {
+            id: pcDrivingLabel
+            anchors.centerIn: parent
+            color: "#F4B81E"
+            font.pixelSize: 16
+            font.bold: true
+            text: !Chiaki.session ? "" : Chiaki.session.pcDriveAutoKey
+                ? ("โหมดขับรถ · W = เร่ง  S = เบรก/ถอย · กด %1 ลงรถ (ถ้าโหมดผิด กด %2)").arg(Chiaki.session.pcDriveAutoKey).arg(Chiaki.session.pcDriveKey)
+                : ("โหมดขับรถ · W = เร่ง  S = เบรก/ถอย · กด %1 เพื่อกลับไปเดิน").arg(Chiaki.session.pcDriveKey)
+        }
+    }
+
     ColumnLayout {
         id: cantDisplayMessage
         anchors.centerIn: parent
