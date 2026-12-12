@@ -4,6 +4,7 @@
 #define CHIAKI_JNI_VIDEO_DECODER_H
 
 #include <jni.h>
+#include <stdatomic.h>
 
 #include <chiaki/thread.h>
 #include <chiaki/log.h>
@@ -18,6 +19,7 @@ typedef struct android_chiaki_video_decoder_t
 	AMediaCodec *codec;
 	ANativeWindow *window;
 	uint64_t timestamp_cur;
+	atomic_uint frames_to_surface;
 	ChiakiThread output_thread;
 	bool shutdown_output;
 	int32_t target_width;

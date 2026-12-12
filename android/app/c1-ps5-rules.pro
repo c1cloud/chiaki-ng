@@ -1,0 +1,2 @@
+-keep class com.metallic.chiaki.lib.** { *; }
+-keep class com.c1cloudstation.ps5.C1Ps5Activity { *; }
