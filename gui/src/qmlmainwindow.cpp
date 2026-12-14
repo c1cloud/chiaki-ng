@@ -1,4 +1,5 @@
 #include "qmlmainwindow.h"
+#include "c1framepulse.h"
 #include "qmlbackend.h"
 #include "qmlsvgprovider.h"
 #include "chiaki/log.h"
@@ -4834,6 +4835,7 @@ void QmlMainWindow::doneOpenGLContextCurrent()
 
 void QmlMainWindow::init(Settings *settings, bool exit_app_on_stream_exit)
 {
+    installC1Pulse(this, c1Frames, last_swap_return_us);
     bypass_frame_queue = settings->GetDirectFrameMapping();
     render_backend = settings->GetRenderBackend();
     setSurfaceType(render_backend == RenderBackend::Vulkan ? QWindow::VulkanSurface : QWindow::OpenGLSurface);
@@ -6782,6 +6784,7 @@ void QmlMainWindow::render()
     const struct pl_frame *direct_frames[] = { &direct_render_frame };
     // pl_frame_mix timestamps are float before libplacebo API 387 and double from it
     const std::remove_cv_t<std::remove_pointer_t<decltype(pl_frame_mix::timestamps)>> direct_timestamps[] = { 0 };
+    bool c1Incoming = false;
     if (bypass_frame_queue) {
         AVFrame *incoming = nullptr;
         bool reset_direct_frame = false;
@@ -6807,6 +6810,7 @@ void QmlMainWindow::render()
                 if (backend && backend->zeroCopy())
                     backend->disableZeroCopy();
             }
+            c1Incoming = direct_frame.num_planes > 0;
             av_frame_free(&incoming);
         }
         direct_render_frame = direct_frame;
@@ -7632,6 +7636,9 @@ void QmlMainWindow::render()
                 logLatencyStats("render_work", render_after_us - render_entry_us_local);
         }
     }
+    if (frame_mix.num_frames > 0 && (bypass_frame_queue || frame_mix.signatures))
+        c1Frames.rendered(bypass_frame_queue, c1Incoming,
+            bypass_frame_queue ? 0 : frame_mix.signatures[frame_mix.num_frames - 1]);
     close_started_frame(true);
 
     if (startup_video_visible_refresh_pending.loadAcquire() != 0) {
