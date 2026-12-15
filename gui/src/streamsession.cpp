@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-AGPL-3.0-only-OpenSSL
 
 #include <streamsession.h>
+#include "c1framepulse.h"
 #include <settings.h>
 #include <controllermanager.h>
 
@@ -2419,6 +2420,7 @@ void StreamSession::Event(ChiakiEvent *event)
 			}
 			connected = false;
 			emit ConnectedChanged();
+			c1ReportQuit(static_cast<unsigned>(event->quit.reason));
 			emit SessionQuit(event->quit.reason, event->quit.reason_str ? QString::fromUtf8(event->quit.reason_str) : QString());
 			break;
 		case CHIAKI_EVENT_REGIST:

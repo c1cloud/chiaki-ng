@@ -16,13 +16,14 @@ int main(int argc, char **argv) {
         while (receiver.hasPendingDatagrams()) {
             QByteArray msg(64, 0);
             msg.resize(receiver.readDatagram(msg.data(), msg.size()));
-            assert(msg == nonce + (received == 0 ? 'S' : 'F'));
+            assert(msg == nonce + (received == 0 ? "S" : received == 1 ? "F" : "E4"));
             ++received;
             frames.rendered(false, false, 77); // repeated signature after first swap
             swap.fetchAndAddRelaxed(1);
         }
     });
+    QTimer::singleShot(1200, &app, [] { c1ReportQuit(4); c1ReportQuit(100); });
     QTimer::singleShot(1600, &app, &QCoreApplication::quit);
     app.exec();
-    return received == 2 ? 0 : 2;
+    return received == 3 ? 0 : 2;
 }
