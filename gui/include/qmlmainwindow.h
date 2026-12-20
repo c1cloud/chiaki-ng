@@ -53,6 +53,8 @@ class BufferedPlaybackPacerThread;
 class DeferredPresentPacerThread;
 class DeferredSwapThread;
 
+#include "c1frameprogress.h"
+
 class QmlMainWindow : public QWindow
 {
     Q_OBJECT
@@ -441,6 +443,7 @@ private:
     QAtomicInteger<qint64> last_render_dispatch_us = 0;
     QAtomicInteger<qint64> last_render_entry_us = 0;
     QAtomicInteger<qint64> last_render_idle_us = 0;
+    C1FrameProgress c1Frames;
     QAtomicInteger<qint64> last_swap_return_us = 0;
     QAtomicInteger<qint64> last_present_complete_us = 0;
     QAtomicInteger<qint64> last_present_target_us = 0;
