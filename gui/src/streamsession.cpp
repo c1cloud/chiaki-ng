@@ -2,6 +2,7 @@
 
 #include <streamsession.h>
 #include "c1framepulse.h"
+#include "c1retrytiming.h"
 #include <settings.h>
 #include <controllermanager.h>
 
@@ -36,7 +37,6 @@
 // DualSense touchpad is 1919 x 1079
 #define PS5_TOUCHPAD_MAX_X 1919.0f
 #define PS5_TOUCHPAD_MAX_Y 1079.0f
-#define SESSION_RETRY_SECONDS 20
 #define HAPTIC_RUMBLE_MIN_STRENGTH 100
 
 #define MICROPHONE_SAMPLES 480
@@ -2413,9 +2413,9 @@ void StreamSession::Event(ChiakiEvent *event)
 			emit ConnectedChanged();
 			break;
 		case CHIAKI_EVENT_QUIT:
-			if(!connected && !holepunch_session && chiaki_quit_reason_is_error(event->quit.reason) && connect_timer.elapsed() < SESSION_RETRY_SECONDS * 1000)
+			if(!connected && !holepunch_session && chiaki_quit_reason_is_error(event->quit.reason) && connect_timer.elapsed() < C1RetryTiming::window.count())
 			{
-				QTimer::singleShot(SESSION_RETRY_SECONDS / 3, this, &StreamSession::Start);
+				QTimer::singleShot(C1RetryTiming::delay, this, &StreamSession::Start);
 				return;
 			}
 			connected = false;
