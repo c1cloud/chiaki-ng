@@ -1,6 +1,7 @@
 name: C1 recovery timing
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - gui/include/c1retrytiming.h
