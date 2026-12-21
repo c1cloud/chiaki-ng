@@ -1,0 +1,40 @@
+name: C1 recovery timing
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - gui/include/c1retrytiming.h
+      - gui/src/streamsession.cpp
+      - gui/tests/c1retry*.cpp
+      - .github/workflows/c1-recovery-checks.yml
+  push:
+    branches: [main]
+    paths:
+      - gui/include/c1retrytiming.h
+      - gui/src/streamsession.cpp
+      - gui/tests/c1retry*.cpp
+      - .github/workflows/c1-recovery-checks.yml
+
+permissions:
+  contents: read
+
+jobs:
+  retry-timer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install Qt Core development tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qt6-base-dev pkg-config
+      - name: Check retry policy and actual Qt event-loop delay
+        run: |
+          set -eu
+          c++ -std=c++17 -Wall -Wextra -Werror -Igui/include gui/tests/c1retrytiming.cpp -o /tmp/c1-retry-policy
+          /tmp/c1-retry-policy
+          c++ -std=c++17 -Wall -Wextra -Werror -Igui/include gui/tests/c1retrytimer.cpp $(pkg-config --cflags --libs Qt6Core) -o /tmp/c1-retry-timer
+          /tmp/c1-retry-timer
