@@ -2,6 +2,11 @@ name: Build chiaki-ng Appimage x86_64
 
 on:
   workflow_dispatch:
+    inputs:
+      pinned_player:
+        description: "Build the pinned desktop player revision for manual release review"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -20,8 +25,15 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
         with:
+          persist-credentials: false
+          ref: ${{ inputs.pinned_player && 'a0ce13bd33c20be94e76a93e07da4ae4ddfd9b1a' || github.sha }}
           submodules: 'recursive'
           path: 'chiaki-ng'
+
+      - name: Verify the pinned source before building
+        if: inputs.pinned_player
+        working-directory: chiaki-ng
+        run: test "$(git rev-parse HEAD)" = a0ce13bd33c20be94e76a93e07da4ae4ddfd9b1a
 
       - name: Add QmlWebEngine Import
         working-directory: chiaki-ng
@@ -40,6 +52,11 @@ jobs:
             -t docker.io/streetpea/chiaki-ng-builder:qt6.9.3 \
             /bin/bash -c "sudo -E scripts/build-appimage.sh /build/appdir"
           
+
+      - name: Record the reviewed payload digest before expiration
+        if: inputs.pinned_player
+        working-directory: chiaki-ng/appimage
+        run: sha256sum chiaki-ng.AppImage | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upload chiaki-ng Artifact
         uses: actions/upload-artifact@v7
